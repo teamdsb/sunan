@@ -161,7 +161,6 @@ replaced_by: []
 - 通用文件 API 契约和涉及业务附件的领域 API 契约
 - `docs/specs/procurement/ui/print-export.md`
 - 涉及附件列表的证照、企业资料、企业制度、采购和工作台 UI 规格
-- 对应领域 README 与 `docs/inventory.md`（仅在增加新的规格入口时）
 
 ## 测试设计
 

@@ -7,35 +7,19 @@ replaced_by: []
 ---
 # 部署架构
 
-## 目标环境
+## 实际部署
 
-系统以企业微信 H5 自建应用形式交付，生产环境建议拆分为以下层次：
-
-1. 前端静态资源：部署到阿里云 OSS + CDN。
-2. 后端 API：部署到可水平扩容的容器环境。
-3. PostgreSQL：主备或高可用托管实例。
-4. Redis：缓存企业微信令牌、短期会话和任务锁。
-5. OSS：文件对象存储。
-6. 日志与告警平台：聚合关键链路日志、告警与值班信息。
-
-## 部署拓扑
+当前为单台服务器，Docker Compose 运行 Nginx、前端、NestJS API、PostgreSQL、Redis 和 MinIO。提醒扫描和任务处理在 API 进程内执行。实际服务、挂载和网络以 [生产 Compose](../../deploy/docker-compose.prod.yml)、[Nginx 配置](../../deploy/nginx/sunan.conf) 和 [服务器清单](../../deploy/server-inventory.md) 为准。
 
 ```text
-企业微信客户端
-    ↓
-CDN / WAF
-    ↓
-前端静态资源（React SPA）
-    ↓
-API 网关 / Nginx
-    ↓
-NestJS 服务
-    ├── PostgreSQL
-    ├── Redis
-    ├── 阿里云 OSS
-    ├── 日志 / 告警平台
-    └── 企业微信开放平台
+企业微信 H5 → HTTPS / Nginx → 前端静态资源、API
+                                  ├── PostgreSQL
+                                  ├── Redis
+                                  ├── MinIO（对象存储）
+                                  └── 企业微信接口
 ```
+
+多实例、托管数据库、CDN 与独立 worker 是扩容时的备选设计，当前没有部署这些独立层。引入多实例前需明确任务单实例执行、共享缓存与回调幂等。
 
 ## 正式域名要求
 
@@ -62,7 +46,7 @@ NestJS 服务
 ## 发布策略
 
 1. 前端使用版本化静态资源，避免企业微信 WebView 缓存导致灰度混乱。
-2. 后端采用蓝绿或滚动发布，数据库迁移先执行再切流。
+2. 按实际 Compose 服务执行发布；数据库迁移与兼容回滚先在恢复库演练，停机边界见 [M9 操作指南](../guides/m9-migration-release-runbook.md)。
 3. 定时任务仅允许单实例执行，可用 Redis 分布式锁控制。
 4. 发布前必须执行数据库备份。
 5. 发布后必须执行企业微信真实环境 smoke。

@@ -1,89 +1,15 @@
----
-status: current-index
-owner: procurement
-updated: 2026-06-13
-replaces: []
-replaced_by: []
----
+# 采购管理
 
-# 采购管理模块规格（里程碑 M3）
+接口契约在 [api/](api/)，当前数据结构以 entity 和 migration 为准。原始需求与业务手册从 [docs 导航](../../README.md) 查阅。
 
-## 模块定位
+保留的业务决定：
 
-“采购管理”模块负责采购录单、审批、报表、打印导出与附件留存，并支持近 3 年历史查询。
+- 采购单和独立月报/年报审批单采用系统内审批；预留企业微信字段不等于已启用原生审批。
+- 报表审批链为部门主管 → 财务部 → 总经办；退回回草稿，详情仍显示实际退回节点和“待修改”，不能伪装成首次创建。
+- 报表聚合是实时查询，提交审批时保存参数与汇总快照；审批留痕、预览和导出使用该快照，避免金额和统计口径漂移。默认支持近 3 年查询，草稿不纳入报表统计。
+- 预算按年度、部门、分类唯一；执行金额仅统计费用日期属于目标年度的终审通过采购单。预算调整保留不可变审计。已确认方案与取舍见[年度预算设计](budget-and-responsive-form-design.md)。
+- 船务和后勤细分字典由总经办或系统管理员维护，普通成员只读。采购保留 `business_dept/finance_dept/shipping_dept/logistics_dept` 历史部门编码，不可与不带后缀编码无条件混用。
+- 采购附件仅草稿创建人或系统管理员可解除关联，并填写原因、保留成功与拒绝审计；不得删除全局文件或存储对象，不影响其他业务引用。
+- 采购单与报表采用独立 A4 模板，预览与下载分开。排版、缓存失效和附件预览约定见[打印与导出](ui/print-export.md)。
 
-本期采用内部审批流实现；同时在 API/DB/状态机/审计层预留企业微信原生审批接入字段与契约。
-
-## 规格文档清单
-
-| 层次   | 文件                                   | 状态          |
-| ------ | -------------------------------------- | ------------- |
-| API    | `api/procurement-order-api.yaml`       | Wave 1 已收口 |
-| API    | `api/procurement-approval-api.yaml`    | Wave 1 已收口 |
-| API    | `api/procurement-report-api.yaml`      | Wave 1 已收口 |
-| API    | `api/procurement-dictionary-api.yaml`  | Wave 1 已收口 |
-| API    | `api/procurement-budget-api.yaml`      | 当前规格      |
-| DB     | `db/schema.md`                         | Wave 1 已收口 |
-| DB     | `db/procurement-orders.md`             | Wave 1 已收口 |
-| DB     | `db/procurement-order-approvals.md`    | Wave 1 已收口 |
-| DB     | `db/procurement-order-files.md`        | Wave 1 已收口 |
-| DB     | `db/procurement-reports.md`            | Wave 1 已收口 |
-| DB     | `db/procurement-report-approvals.md`   | Wave 1 已收口 |
-| DB     | `db/procurement-dimension-items.md`    | Wave 1 已收口 |
-| DB     | `db/procurement-budgets.md`            | 当前规格      |
-| State  | `state/procurement-slice.md`           | Wave 1 已收口 |
-| State  | `state/report-slice.md`                | Wave 1 已收口 |
-| State  | `state/dictionary-slice.md`            | Wave 1 已收口 |
-| State  | `state/budget-slice.md`                | 当前规格      |
-| UI     | `ui/page-map.md`                       | Wave 1 已收口 |
-| UI     | `ui/order-create-page.md`              | Wave 1 已收口 |
-| UI     | `ui/order-list-page.md`                | Wave 1 已收口 |
-| UI     | `ui/approval-page.md`                  | Wave 1 已收口 |
-| UI     | `ui/report-page.md`                    | Wave 1 已收口 |
-| UI     | `ui/report-approval-page.md`           | Wave 1 已收口 |
-| UI     | `ui/dictionary-admin-page.md`          | Wave 1 已收口 |
-| UI     | `ui/print-export.md`                   | Wave 1 已收口 |
-| UI     | `ui/budget-admin-page.md`              | 当前规格      |
-| Design | `budget-and-responsive-form-design.md` | 已确认并实施  |
-
-## 核心范围
-
-- 采购单：录单、草稿、提交、审批、退回、驳回
-- 报表：月报、年报、部门明细、部门细分明细
-- 报表审批：独立报表审批单（部门主管 -> 财务部 -> 总经办）
-- A4 导出：采购单与报表模板分离
-- 附件留存：采购附件上传与绑定
-- 历史查询：默认支持近 3 年
-- 字典治理：船舶部/后勤部细分项由总经办与系统管理员维护
-- 年度预算：按年度、部门和采购分类维护预算，统计终审通过采购单的执行金额
-
-## 原生审批预留策略
-
-- `approval_channel`：`internal`（本期启用）/`wecom_native`（预留）
-- 外部流程字段（可空）：
-  - `external_process_instance_id`
-  - `external_status`
-  - `external_synced_at`
-- 审批动作来源：`source=internal|external`（本期仅 `internal`）
-- 未来扩展接口仅在规格定义，不在本期生产路由上线
-
-## Wave 1 验收对照
-
-| 验收项                                               | 对应规格                                                       |
-| ---------------------------------------------------- | -------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| 采购单包含 `approval_channel` 与外部流程预留字段     | `db/procurement-orders.md`、`api/procurement-order-api.yaml`   |
-| 报表审批单包含 `approval_channel` 与外部流程预留字段 | `db/procurement-reports.md`、`api/procurement-report-api.yaml` |
-| 审批动作明确 `source=internal                        | external`                                                      | `db/procurement-order-approvals.md`、`db/procurement-report-approvals.md`、`api/procurement-approval-api.yaml` |
-| 未来桥接接口 `501 Not Implemented` 契约              | `docs/specs/wecom/approval-native-bridge-spec.md`              |
-
-## 约束对齐
-
-- API 约定遵循 `docs/specs/common/api-conventions.md`
-- DB 约定遵循 `docs/specs/common/db-conventions.md`
-- 认证授权遵循 `docs/specs/common/auth-spec.md`
-- 企业微信相关约束遵循 `docs/specs/wecom/*.md`
-
-## Wave 5 交付与验收
-
-- 验收归档：`docs/archive/acceptance/procurement/acceptance-wave5.md`
-- 上线清单：`docs/specs/wecom/procurement-go-live-checklist.md`
+实现入口：`apps/api/src/modules/procurement/`、`apps/web/src/features/procurement/`。本地验证与生产验收分别记录，旧 Wave 完成标签不作为现场验收结论。

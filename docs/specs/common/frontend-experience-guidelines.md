@@ -96,6 +96,5 @@ replaced_by: []
 
 ## 变更入口
 
-- 更新通用体验规则时，同时更新 `docs/specs/common/README.md` 和 `docs/inventory.md`。
 - 改动领域页面时，在对应 `docs/specs/<domain>/ui/*.md` 中补充页面特有规则，并引用本文件作为体验基线。
 - 企业微信能力变化时，同步检查 `docs/specs/wecom/` 下的规格，避免 H5 页面假设和企业微信能力边界冲突。

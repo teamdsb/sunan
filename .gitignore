@@ -26,3 +26,9 @@ __pycache__/
 
 # Local production backups (contains private configuration)
 /backup/
+
+# Local browser sessions and generated regression reports
+/.playwright-cli/
+/output/playwright/
+/output/api-audit-*/
+/output/m9-w5/

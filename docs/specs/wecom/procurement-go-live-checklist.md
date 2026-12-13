@@ -79,7 +79,6 @@ replaced_by: []
 - `docs/specs/wecom/jssdk-spec.md`
 - `docs/specs/wecom/message-push-spec.md`
 - `docs/specs/wecom/approval-native-bridge-spec.md`
-- `docs/archive/acceptance/procurement/acceptance-wave5.md`
 
 ## 历史别名说明
 

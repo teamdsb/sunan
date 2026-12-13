@@ -45,5 +45,3 @@ pnpm --filter web test
 - 影响提醒逻辑时必须覆盖边界日期测试。
 
 ## 手动测试补充
-
-M1 "我的"模块的历史手动测试场景见 [qa-testing-my-module.md](./qa-testing-my-module.md)；执行时使用真实后端与真实认证。

@@ -141,7 +141,7 @@ POST https://qyapi.weixin.qq.com/cgi-bin/message/send?access_token={ACCESS_TOKEN
 
 ## M9 Wave 4 后台管理契约
 
-当前实现已接入证书、采购、报表与计划任务。[W4 验收](../../acceptance/M9-wave-4.md) 为条件验收，真实租户收发仍待现场执行。主应用 OAuth、通讯录、JS-SDK、回调及其他主应用 API 继续使用 env。
+当前实现已接入证书、采购、报表与计划任务。历史本地验收记录（不代表生产验收） 为条件验收，真实租户收发仍待现场执行。主应用 OAuth、通讯录、JS-SDK、回调及其他主应用 API 继续使用 env。
 
 以下接口均要求 JWT + env `system_admin`，位于 `/api/v1/settings/notification`：
 

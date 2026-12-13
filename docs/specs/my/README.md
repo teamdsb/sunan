@@ -1,49 +1,17 @@
----
-status: current-index
-owner: my
-updated: 2026-05-04
-replaces: []
-replaced_by: []
----
-# 我的模块规格（里程碑 M1）
+# 我的：资料、证照与提醒
 
-## 模块定位
+接口契约在 [api/](api/)。当前数据结构以 `apps/api/src/database/entities/` 与 migration 为准；证照换证和提醒的原始目标核查见[原件核查](../../audits/2026-09-07-original-goal-audit.md)。不再维护逐表、状态切片和页面结构的代码镜像。
 
-“我的”模块是个人与企业资料中心，涵盖企业资料、企业制度、电子证照、证书提醒、船舶监控与用户设置。
+保留的业务决定：
 
-## 规格文档清单
+- 企业资料允许无附件保存草稿，发布需有附件或完整正文。资料与制度按部门管理；空部门记录仅系统管理员可管理。
+- 制度按编码和版本保留历史，同部门发布新版本时只废止本部门上一发布版；历史附件不能覆盖，删除某版本不影响其他版本。
+- 证照归属船舶、车辆、人员或设备；停用对象不能用于新增业务，历史引用及关联时的名称快照仍可读。到期日期不能早于签发日期。
+- 合同默认提前 90 天、普通证书默认提前 30 天提醒，单证书可覆盖。确认提醒不修改证书；提醒发送需去重。
+- 日期接口使用带时间的 ISO 日期时间；历史 DATE 列按 `Asia/Shanghai` 日历日期保存。
+- 业务删除仅解除关系或软删除，不删除仍被引用的文件和存储对象。
+- 企业微信通讯录以 UserId 幂等同步，仅覆盖通讯录字段，不覆盖业务备注；离职保留档案和审计，未绑定用户的历史人员可保留证照但不能接收企业微信消息。
+- 船舶监控只绑定船舶，地址使用 HTTPS；普通用户只看启用入口。车牌入库统一大写。
+- 设置更新只覆盖提交字段。存量 `enable_push_notifications` 兼容读写，当前不控制证照、采购和任务通知，也不显示个人开关。
 
-| 层次 | 文件 | 状态 |
-|---|---|---|
-| API | `api/enterprise-profile-api.yaml` | 已实现 |
-| API | `api/enterprise-policy-api.yaml` | 已实现 |
-| API | `api/certificate-api.yaml` | 已实现 |
-| API | `api/certificate-reminder-api.yaml` | 已实现 |
-| API | `api/ship-monitor-api.yaml` | 已实现 |
-| API | `api/settings-api.yaml` | 已实现 |
-| DB | `db/schema.md` | 已实现 |
-| DB | `db/vessels.md` | 已实现 |
-| DB | `db/vehicles.md` | 已实现 |
-| DB | `db/personnel.md` | 已实现 |
-| DB | `db/certificate-types.md` | 已实现 |
-| DB | `db/enterprise-profile.md` | 已实现 |
-| DB | `db/enterprise-policy.md` | 已实现 |
-| DB | `db/certificates.md` | 已实现 |
-| DB | `db/certificate-reminders.md` | 已实现 |
-| DB | `db/ship-monitors.md` | 已实现 |
-| DB | `db/user-settings.md` | 已实现 |
-| State | `state/store-structure.md` | 已实现 |
-| State | `state/auth-slice.md` | 已实现 |
-| State | `state/enterprise-slice.md` | 已实现 |
-| State | `state/certificate-slice.md` | 已实现 |
-| State | `state/reminder-slice.md` | 已实现 |
-| State | `state/monitor-slice.md` | 已实现 |
-| State | `state/settings-slice.md` | 已实现 |
-| UI | `ui/page-map.md` | 已实现 |
-| UI | `ui/enterprise-profile-page.md` | 已实现 |
-| UI | `ui/enterprise-policy-page.md` | 已实现 |
-| UI | `ui/certificate-list-page.md` | 已实现 |
-| UI | `ui/certificate-detail-page.md` | 已实现 |
-| UI | `ui/reminder-dashboard-page.md` | 已实现 |
-| UI | `ui/monitor-page.md` | 已实现 |
-| UI | `ui/settings-page.md` | 已实现 |
+主数据选择与敏感信息范围见[主数据规则](../safety/ui/master-data-pages.md)。实际实现与生产验收需分别核对。

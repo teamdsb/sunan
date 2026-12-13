@@ -14,12 +14,12 @@ replaced_by: []
 | 技术 | 版本要求 | 用途 |
 |---|---|---|
 | React | ^18.x | 核心 UI 框架 |
-| Ant Design Pro | ^6.x | 管理后台 UI 框架，含 ProComponents |
+| @ant-design/pro-components | ^2.x | ProComponents 管理型组件 |
 | Ant Design | ^5.x | 基础组件库（随 Ant Design Pro 依赖） |
 | Redux Toolkit | ^2.x | 状态管理，含 RTK Query |
 | React Router | ^6.x | 前端路由 |
 | TypeScript | ^5.x | 类型安全 |
-| Vite | ^5.x | 构建工具 |
+| Vite | ^6.x | 构建工具 |
 | Axios | ^1.x | HTTP 客户端（RTK Query baseQuery 底层） |
 
 ### 后端
@@ -41,14 +41,14 @@ replaced_by: []
 |---|---|---|
 | PostgreSQL | ^16.x | 主数据库 |
 | Redis | ^7.x | access_token 缓存、会话、队列 |
-| 阿里云 OSS | — | 文件存储（证书、附件、图片） |
+| MinIO / OSS 适配 | — | 私有对象存储；实际生产为 MinIO |
 
 ### 第三方集成
 
 | 服务 | SDK / 接入方式 | 用途 |
 |---|---|---|
 | 企业微信 | REST API + JS-SDK | 身份认证、消息推送、原生能力 |
-| 阿里云 OSS | ali-oss ^6.x | 文件上传下载（预签名 URL 模式） |
+| 对象存储 | AWS S3 SDK / ali-oss | 按配置使用 MinIO 或 OSS，预签名上传下载 |
 
 ### 开发工具
 
@@ -65,8 +65,8 @@ replaced_by: []
 
 - 使用 `^` 语义版本，允许 minor 和 patch 更新
 - 主要版本升级需经过 ADR 评审
-- `package-lock.json` / `yarn.lock` 提交到版本控制
-- 依赖审计：每季度运行 `npm audit`
+- 提交 `pnpm-lock.yaml`；实际版本以工作区 package.json 和锁文件为准
+- Node 20.x、pnpm 10.33.0；依赖检查使用工作区 pnpm 命令
 
 ## 端适配策略
 

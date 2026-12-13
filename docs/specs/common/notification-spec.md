@@ -52,7 +52,7 @@ replaced_by: []
 
 ## M9 Wave 4 通知配置与发送（已实现，条件验收）
 
-契约基线见 [W1 基线](../m9-wave1-identity-configuration-baseline.md)，实现和未执行现场项见 [W4 验收](../../acceptance/M9-wave-4.md)。
+契约基线见 [W1 基线](../m9-wave1-identity-configuration-baseline.md)，实现和未执行现场项见 历史本地验收记录（不代表生产验收）。
 
 - 未设置或明确清除覆盖时使用完整 env 主应用；不把 env Secret 复制入库。独立通知应用 CorpID 固定继承 env，仅 AgentID/Secret 可由 env 管理员整组保存。
 - Secret 使用独立 `SYSTEM_SETTINGS_ENCRYPTION_KEY` 做 AES-256-GCM 认证加密。空白 Secret 保留原值，更换 AgentID 必须重填；半配置、读取/解密/认证失败停止本次发送，不能回退到主应用。

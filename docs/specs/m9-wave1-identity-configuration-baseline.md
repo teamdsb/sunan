@@ -7,7 +7,7 @@ replaced_by: []
 ---
 # M9 Wave 1 身份、配置与迁移基线
 
-> 本文是 M9-W1A/W1B/W1C 的冻结结果，保留冻结时的源码盘点和验证状态。后续 W2-W4 已实现并有条件验收；当前实施证据见 [W2](../acceptance/M9-wave-2.md)、[W3](../acceptance/M9-wave-3.md)、[W4](../acceptance/M9-wave-4.md)，不代表生产上线。通知接口、实际字段和轮换操作以 [消息规格](wecom/message-push-spec.md) 及 [缓存规格](wecom/token-cache-spec.md) 为准。
+> 本文是 M9-W1A/W1B/W1C 的冻结结果，保留冻结时的源码盘点和验证状态。后续 W2-W4 已实现并有条件验收；当前实施证据见 历史本地验收记录（不代表生产验收）、历史本地验收记录（不代表生产验收）、历史本地验收记录（不代表生产验收），不代表生产上线。通知接口、实际字段和轮换操作以 [消息规格](wecom/message-push-spec.md) 及 [缓存规格](wecom/token-cache-spec.md) 为准。
 
 ## 1. 范围与证据
 
@@ -51,7 +51,7 @@ replaced_by: []
 | env 管理员提升 | 有效部门照常计算 | 追加 `system_admin` | 原人工 disabled 保留但暂不生效；企业微信账号不可用仍拒绝。 |
 | env 管理员撤销 | 有效部门照常计算 | 移除 `system_admin` | 原人工 disabled 重新生效；所有实例重载 env 后下一请求采用新结果。 |
 
-2026-11-17 W5 校正：上表人工角色替换自动角色，因此人工财务部门 + 人工 `shipping` 不额外添加 `finance`，实际回归见 [W5](../acceptance/M9-wave-5.md)。
+2026-11-17 W5 校正：上表人工角色替换自动角色，因此人工财务部门 + 人工 `shipping` 不额外添加 `finance`，实际回归见 历史本地验收记录（不代表生产验收）。
 
 当前旁路差异必须单独收敛：提醒服务补算部门/角色，自查从 `raw_profile.status` 判断 active 并按旧字段推导，采购收件人按 `departmentCodes` 加 env 管理员。这些差异不能在 Wave 1 伪装为已经统一。
 
