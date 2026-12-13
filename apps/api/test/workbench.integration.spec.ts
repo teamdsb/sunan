@@ -1264,6 +1264,14 @@ describe('WorkbenchController integration', () => {
 
     expect(forbiddenCreate.status).toBe(403);
 
+    const http = app.getHttpServer() as Parameters<typeof request>[0];
+    await request(http).get('/api/v1/workbench/statistics/attendance')
+      .set('Authorization', 'Bearer token').expect(403);
+    await request(http).get('/api/v1/workbench/statistics/attendance/export')
+      .set('Authorization', 'Bearer token').query({ month: '2026-04', exportFormat: 'xlsx' }).expect(403);
+    await request(http).get('/api/v1/workbench/records')
+      .set('Authorization', 'Bearer token').query({ requiresApproval: true }).expect(403);
+    currentUser.roles.push('attendance_company_manager');
     const attendanceExport = await request(
       app.getHttpServer() as Parameters<typeof request>[0],
     )
@@ -1300,6 +1308,43 @@ describe('WorkbenchController integration', () => {
       .set('Authorization', 'Bearer token')
       .query({ month: '2026-04', exportFormat: 'pdf' });
     expect(forbiddenExport.status).toBe(403);
+  });
+
+  it('does not turn a single department grant into access to the shared shipping ledger', async () => {
+    const repository = dataSource.getRepository(WorkbenchRecordEntity);
+    const rows = await repository.save(['shipping-lead', 'crew-lead'].map(ownerUserId =>
+      repository.create({
+        moduleCode: 'shipping_attendance',
+        templateCode: 'shipping_attendance_v2',
+        departmentCode: 'shipping',
+        recordNo: `WB-${ownerUserId}`,
+        title: '旧船员考勤',
+        summary: '无独立部门 ID',
+        status: 'submitted',
+        ownerUserId,
+        applicantUserId: ownerUserId,
+        occurredAt: new Date('2026-04-02T01:00:00Z'),
+        payload: { crewName: ownerUserId },
+      }),
+    ));
+    for (const [index, own] of rows.entries()) {
+      const lead = {
+        ...currentUser,
+        userId: own.ownerUserId,
+        isAdmin: false,
+        roles: ['all_authenticated', index === 0 ? 'shipping' : 'crew', 'attendance_department_manager'],
+        departmentIds: [index === 0 ? 6 : 8],
+        departments: [index === 0 ? '船务部' : '船员'],
+      };
+      const page = await workbenchService.listRecords({moduleCode: 'shipping_attendance'}, lead);
+      expect(page.data.map(row => row.id)).toEqual([own.id]);
+      await expect(workbenchService.getRecordDetail(rows[1 - index]!.id, lead)).rejects.toMatchObject({status: 403});
+      await expect(workbenchService.getAttendanceStatistics(lead, '2026-04', 'shipping')).rejects.toMatchObject({status: 403});
+      const combined = await workbenchService.getAttendanceStatistics(
+        { ...lead, departmentIds: [6, 8], departments: ['船务部', '船员'] }, '2026-04', 'shipping',
+      );
+      expect(combined.details.map(row => row.recordId)).toEqual(expect.arrayContaining(rows.map(row => row.id)));
+    }
   });
 
   it('rejects a crew member outside the vessel, owner and participant scopes', async () => {

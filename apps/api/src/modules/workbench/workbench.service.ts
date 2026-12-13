@@ -1,3 +1,5 @@
+import { attendanceAccess, canViewApprovalBoard } from '../auth/attendance-access';
+import { ATTENDANCE, OPERATIONS } from './business-reports';
 import { VesselEntity } from 'src/database/entities/vessel.entity';
 import { attendanceReport, attendanceWorkbook, fuelReport, reportMonth, LEARNING_MODULES, FUEL_MODULE, FUEL_MEASUREMENT } from './business-reports';
 import { attendancePdf, learningPdf, fuelWorkbook, learningWorkbook } from './business-report-formats';
@@ -1671,6 +1673,7 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
     }));
 
     const alerts: Array<{ code: string; message: string }> = [];
+    if (!canViewApprovalBoard(user)) approvalPendingTotal = 0;
     if (approvalPendingTotal > 0) {
       alerts.push({ code: 'approval_pending', message: `当前有 ${approvalPendingTotal} 条审批待处理。` });
     }
@@ -1727,7 +1730,20 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
   }
 
   private async attendanceData(user: CurrentUser, month?: string, departmentCode?: string) {
-    const records = await this.listVisibleRecords(user);
+    const access = attendanceAccess(user);
+    if (access.scope === 'self') throw new ForbiddenException('无权查看考勤统计');
+    if (departmentCode && access.scope === 'department' && !access.departmentCodes.includes(departmentCode)) {
+      throw new ForbiddenException('只能查看本部门考勤');
+    }
+    // Attendance authorization is independent from operation workflow visibility.
+    const sourceRecords = await this.recordRepository.find({
+      where: {
+        moduleCode: In([...ATTENDANCE, ...OPERATIONS]),
+        ...(departmentCode ? { departmentCode } : access.scope === 'department' ? { departmentCode: In(access.departmentCodes) } : {}),
+      },
+      order: { occurredAt: 'DESC' },
+    });
+    const records = sourceRecords.map(record => this.toRecordModel(record));
     const ids = [...new Set(records.map(r => r.vesselId).filter((id): id is string => Boolean(id && /^[0-9a-f-]{36}$/i.test(id))))];
     const vessels = ids.length ? await this.recordRepository.manager.find(VesselEntity,{where:{id:In(ids)},withDeleted:true}) : [];
     const named = records.map(r => ({...r,payload:{...r.payload,vesselName:vessels.find(v => v.id === r.vesselId)?.name ?? r.payload.vesselName}}));
@@ -1793,7 +1809,7 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
 
     return {
       ...report,
-      canExport: user.roles.some(role => ['system_admin', 'general_office', 'finance'].includes(role)),
+      canExport: attendanceAccess(user).canExport,
       summary: {
         totalCheckIns: mergedCount,
         financeAndShippingCheckIns: attendanceRecords.length,
@@ -1922,6 +1938,9 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
   private toExportJob(job: ExportJobEntity) { return { id: job.id, status: job.status, exportFormat: job.exportFormat, resultFileId: job.resultFileId, failureMessage: job.failureMessage, retryCount: job.retryCount, requestedAt: job.requestedAt.toISOString(), startedAt: job.startedAt?.toISOString() ?? null, finishedAt: job.finishedAt?.toISOString() ?? null }; }
 
   async listRecords(query: WorkbenchRecordListQueryDto, user: CurrentUser) {
+    if ((query.requiresApproval === true || query.status === 'approval_pending') && !canViewApprovalBoard(user)) {
+      throw new ForbiddenException('无权查看审批看板');
+    }
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 20;
     const runtimeModules = await this.listReadableModules(user);
@@ -3583,10 +3602,7 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
   }
 
   private assertAttendanceAdmin(user: CurrentUser) {
-    if (user.roles.includes('system_admin') || user.roles.includes('general_office') || user.roles.includes('finance')) {
-      return;
-    }
-    throw new ForbiddenException('forbidden');
+    if (!attendanceAccess(user).canExport) throw new ForbiddenException('forbidden');
   }
 
   private async syncRuntimeCatalog() {
@@ -3728,7 +3744,13 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
 
   private async listReadableModules(user: CurrentUser) {
     const runtimeModules = await this.listRuntimeModules();
-    return runtimeModules.filter((moduleItem) => moduleItem.enabled && (LEARNING_MODULES.includes(moduleItem.moduleCode) || this.hasRoleAccess(user, moduleItem.visibleRoles))).sort((a, b) => a.sortOrder - b.sortOrder);
+    const access = attendanceAccess(user);
+    return runtimeModules.filter((item) => item.enabled && (
+      LEARNING_MODULES.includes(item.moduleCode) ||
+      this.hasRoleAccess(user, item.visibleRoles) ||
+      (this.isLegacyAttendance(item.moduleCode) && (access.scope === 'company' ||
+        (access.scope === 'department' && access.departmentCodes.includes(item.departmentCode))))
+    )).sort((a, b) => a.sortOrder - b.sortOrder);
   }
 
   private async listVisibleRecords(user: CurrentUser) {
@@ -3765,6 +3787,20 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
     const query = this.recordRepository.createQueryBuilder('record')
       .where('record.module_code IN (:...moduleCodes)', { moduleCodes })
       .andWhere('record.deleted_at IS NULL');
+    const attendanceCodes = moduleCodes.filter(code => this.isLegacyAttendance(code));
+    if (attendanceCodes.length) {
+      const access = attendanceAccess(user);
+      if (access.scope !== 'company') {
+        const personal = "COALESCE(NULLIF(BTRIM(record.payload->>'employeeUserId'), ''), record.owner_user_id) = :attendanceUserId";
+        const scopeClause = access.scope === 'department' && access.departmentCodes.length
+          ? `record.department_code IN (:...attendanceDepartments) OR ${personal}`
+          : personal;
+        query.andWhere(`(record.module_code NOT IN (:...attendanceCodes) OR (${scopeClause}))`, {
+          attendanceCodes, attendanceDepartments: access.departmentCodes, attendanceUserId: user.userId,
+        });
+      }
+    }
+    // The legacy crew vessel rule must not expand or restrict attendance scope.
     if (user.roles.includes('system_admin') || !user.roles.includes('crew')) return query;
 
     const vesselIds = user.departments
@@ -3787,6 +3823,10 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
     if (vesselIds.length > 0) {
       accessClauses.push('record.vessel_id IN (:...vesselIds)');
       parameters.vesselIds = vesselIds;
+    }
+    if (attendanceCodes.length) {
+      accessClauses.push('record.module_code IN (:...attendanceCodes)');
+      parameters.attendanceCodes = attendanceCodes;
     }
     return query.andWhere(`(${accessClauses.join(' OR ')})`, parameters);
   }
@@ -3986,6 +4026,10 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
     return this.toRuntimeModule(moduleEntity);
   }
 
+  private isLegacyAttendance(moduleCode: string) {
+    return ATTENDANCE.includes(moduleCode);
+  }
+
   private async assertRecordVisible(record: WorkbenchRecordEntity, user: CurrentUser) {
     if (!(await this.canReadRecord(record, user))) {
       throw new ForbiddenException('forbidden');
@@ -3996,6 +4040,14 @@ export class WorkbenchService implements OnModuleInit, OnModuleDestroy {
     const moduleItem = await this.mustGetModule(record.moduleCode);
     if (record.moduleCode === SELF_INSPECTION_MODULE) return this.selfInspection.canRead(record, user);
     if (LEARNING_MODULES.includes(record.moduleCode)) return canReadLearning(record, user);
+    if (this.isLegacyAttendance(record.moduleCode)) {
+      const access = attendanceAccess(user);
+      if (access.scope === 'company') return true;
+      if (access.scope === 'department' && access.departmentCodes.includes(record.departmentCode)) return true;
+      if (!this.hasRoleAccess(user, moduleItem.visibleRoles)) return false;
+      const employeeUserId = typeof record.payload.employeeUserId === 'string' ? record.payload.employeeUserId.trim() : '';
+      return employeeUserId ? employeeUserId === user.userId : record.ownerUserId === user.userId;
+    }
     if (!this.hasRoleAccess(user, moduleItem.visibleRoles)) return false;
     if (user.roles.includes('system_admin')) return true;
     const participant = await this.participantRepository.exist({ where: { businessRecordId: record.id, userId: user.userId, status: 'active', deletedAt: IsNull() } });

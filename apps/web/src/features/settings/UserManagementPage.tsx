@@ -49,6 +49,9 @@ import {
 const roleOptions = (Object.entries(BUSINESS_ROLE_LABELS) as Array<[BusinessRole, string]>).map(
   ([value, label]) => ({ value, label }),
 );
+const isGrant = (role: BusinessRole) => role.startsWith('attendance_') || role === 'approval_board_viewer';
+const grantOptions = roleOptions.filter(option => isGrant(option.value));
+const departmentRoleOptions = roleOptions.filter(option => !isGrant(option.value));
 
 const formatDate = (value: string | null | undefined) =>
   value ? new Date(value).toLocaleString('zh-CN', { hour12: false }) : '未知';
@@ -69,6 +72,7 @@ type EditValues = {
   manualDepartmentIds: number[];
   roleMode: RoleMode;
   manualRoles: BusinessRole[];
+  workbenchGrants: BusinessRole[];
   platformStatus: 'enabled' | 'disabled';
   reason: string;
 };
@@ -156,7 +160,8 @@ export function UserManagementPage() {
       departmentMode: detail.platform.departmentMode,
       manualDepartmentIds: detail.platform.manualDepartmentIds,
       roleMode: detail.platform.roleMode,
-      manualRoles: detail.platform.manualRoles,
+      manualRoles: detail.platform.manualRoles.filter(role => !isGrant(role)),
+      workbenchGrants: detail.platform.manualRoles.filter(isGrant),
       platformStatus: detail.platform.status,
       reason: '',
     };
@@ -181,8 +186,10 @@ export function UserManagementPage() {
   const saveUser = async (values: EditValues) => {
     if (!detail) return;
     setConflictText(null);
+    const { workbenchGrants, ...settings } = values;
     const input: UpdateUserDirectoryInput = {
-      ...values,
+      ...settings,
+      manualRoles: [...(values.manualRoles ?? detail.platform.manualRoles.filter(role => !isGrant(role))), ...(workbenchGrants ?? [])],
       reason: values.reason.trim(),
       expectedAuthorizationVersion: detail.platform.authorizationVersion,
     };
@@ -393,7 +400,10 @@ export function UserManagementPage() {
             <Select options={[{ value: 'auto', label: '按有效部门自动计算' }, { value: 'manual', label: '人工指定业务角色' }]} />
           </Form.Item>
           <Form.Item noStyle shouldUpdate={(previous, current) => previous.roleMode !== current.roleMode}>
-            {({ getFieldValue }) => getFieldValue('roleMode') === 'manual' ? <Form.Item name="manualRoles" label="人工业务角色"><Select mode="multiple" allowClear options={roleOptions} placeholder="留空表示不授予额外业务角色" /></Form.Item> : null}
+            {({ getFieldValue }) => getFieldValue('roleMode') === 'manual' ? <Form.Item name="manualRoles" label="人工业务角色"><Select mode="multiple" allowClear options={departmentRoleOptions} placeholder="留空表示不授予额外业务角色" /></Form.Item> : null}
+          </Form.Item>
+          <Form.Item name="workbenchGrants" label="工作平台独立授权" extra="部门负责人仅管理本人所属的业务部门。公司考勤管理员可查看、核实和导出全公司考勤。查看审批看板不授予审批权。">
+            <Select mode="multiple" allowClear options={grantOptions} placeholder="默认无管理权限" />
           </Form.Item>
           <Form.Item name="platformStatus" label="平台状态" rules={[{ required: true }]}>
             <Select options={[{ value: 'enabled', label: '启用' }, { value: 'disabled', label: '停用' }]} disabled={detail?.effective.isSystemAdmin} />
@@ -404,7 +414,7 @@ export function UserManagementPage() {
           <Card size="small" title="保存前预览">
             <Row gutter={16}>
               <Col span={12}><Statistic title="有效部门" value={previewDepartments.join('、') || '无'} valueStyle={{ fontSize: 14 }} /></Col>
-              <Col span={12}><Statistic title="有效角色" value={roleLabels(previewRoles).join('、')} valueStyle={{ fontSize: 14 }} /></Col>
+              <Col span={12}><Statistic title="有效角色" value={roleLabels([...new Set([...previewRoles, ...(previewValues.workbenchGrants ?? [])])]).join('、')} valueStyle={{ fontSize: 14 }} /></Col>
             </Row>
             <Typography.Paragraph type={previewAvailable ? 'success' : 'danger'} style={{ marginTop: 12, marginBottom: 0 }}>
               保存后账号{previewAvailable ? '可用' : '不可用'}；env 管理员资格只读，企业微信不可用状态优先。

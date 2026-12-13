@@ -31,6 +31,8 @@ export const workbenchRouteConfig = {
     description: '以独立路由查看工作平台记录详情与流程动作。',
     buildPath: (recordId: string) => `/workbench/records/${recordId}`,
   },
+  checkIn: { path: '/workbench/check-in', label: '个人签到', description: '定位签到及本人考勤记录' },
+  attendanceManagement: { path: '/workbench/attendance/manage', label: '签到管理', description: '查看个人签到统计、核实外勤和配置规则' },
   attendanceStatistics: {
     path: '/workbench/statistics/attendance',
     label: '考勤统计',

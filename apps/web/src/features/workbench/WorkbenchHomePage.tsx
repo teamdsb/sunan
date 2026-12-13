@@ -43,6 +43,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ResponsiveTable } from '../../components/ResponsiveTable';
 import { useWecomJsSdk } from '../../hooks/useWecomJsSdk';
 import { workbenchRouteConfig } from '../../router/workbenchRouteConfig';
+import { useAppSelector } from '../../app/hooks';
+import { workbenchAccess } from '../../router/workbenchAccess';
 import {
   WorkbenchApprovalLaunchConfig,
   WorkbenchModuleSchemaField,
@@ -268,6 +270,7 @@ export function WorkbenchHomePage({
   moduleFilter = 'all',
   recordListTitle,
 }: WorkbenchHomePageProps = {}) {
+  const access = workbenchAccess(useAppSelector(state => state.auth.currentUser));
   const showMobileWorkbenchHome =
     routeAware &&
     !statisticsOnly &&
@@ -334,7 +337,7 @@ export function WorkbenchHomePage({
     isError: approvalPendingError,
   } = useGetWorkbenchRecordsQuery(
     { status: 'approval_pending', page: 1, pageSize: 100 },
-    { skip: !showMobileWorkbenchHome },
+    { skip: !showMobileWorkbenchHome || !access.approvals },
   );
   const { data: detailResponse, isFetching: detailLoading } =
     useGetWorkbenchRecordQuery(activeRecordId ?? '', {
@@ -358,8 +361,8 @@ export function WorkbenchHomePage({
     statisticsMonth ? { month: statisticsMonth, departmentCode: statisticsDepartment } : undefined,
     {
       skip:
-        !statisticsOnly &&
-        activeModule?.templateType !== 'attendance_statistics',
+        !access.attendance || (!statisticsOnly &&
+        activeModule?.templateType !== 'attendance_statistics'),
     },
   );
 
@@ -428,7 +431,7 @@ export function WorkbenchHomePage({
   }, [moduleSchemaResponse?.data.sections]);
   const focusedInspection = activeModuleCode === 'shipping_self_inspection' || detailResponse?.data?.moduleCode === 'shipping_self_inspection';
   const isAttendanceView =
-    statisticsOnly || activeModule?.templateType === 'attendance_statistics';
+    access.attendance && (statisticsOnly || activeModule?.templateType === 'attendance_statistics');
   const resolvedRecordListTitle =
     recordListTitle ??
     (activeModule
@@ -711,7 +714,7 @@ export function WorkbenchHomePage({
       return;
     }
     if (activeModule?.templateType === 'attendance_statistics') {
-      messageApi.success('考勤统计记录已创建，可在统计看板查看汇总');
+      messageApi.success('考勤记录已创建');
       return;
     }
     if (activeModule?.templateType === 'service_asset') {
@@ -811,11 +814,11 @@ export function WorkbenchHomePage({
         value: dashboard?.pendingTotal ?? '--',
         icon: <ProfileOutlined />,
       },
-      {
+      ...(access.approvals ? [{
         label: '待审批',
         value: dashboard?.approvalPendingTotal ?? '--',
         icon: <UserSwitchOutlined />,
-      },
+      }] : []),
       {
         label: '活跃模块',
         value: mobileActiveModuleTotal ?? '--',
@@ -846,21 +849,25 @@ export function WorkbenchHomePage({
                 工作台
               </Typography.Title>
               <Typography.Paragraph>
-                部门记录、审批、打印与统计任务
+                个人签到、业务记录与待办
               </Typography.Paragraph>
             </div>
             <div className="workbench-mobile-hero-actions">
-              <button
-                type="button"
-                onClick={() => navigate('/workbench/statistics/attendance')}
-              >
-                <BarChartOutlined />
-                考勤统计
+              <button type="button" onClick={() => navigate(workbenchRouteConfig.checkIn.path)}>
+                <ClockCircleOutlined />个人签到
               </button>
-              <button type="button" onClick={() => navigate('/workbench/approvals')}>
+              {access.attendance && <>
+                <button type="button" onClick={() => navigate(workbenchRouteConfig.attendanceManagement.path)}>
+                  <CalendarOutlined />签到管理
+                </button>
+                <button type="button" onClick={() => navigate(workbenchRouteConfig.attendanceStatistics.path)}>
+                  <BarChartOutlined />考勤统计
+                </button>
+              </>}
+              {access.approvals && <button type="button" onClick={() => navigate('/workbench/approvals')}>
                 <TableOutlined />
                 审批看板
-              </button>
+              </button>}
             </div>
           </section>
 
@@ -881,9 +888,9 @@ export function WorkbenchHomePage({
               <Typography.Title level={2} id="workbench-mobile-priority-title">
                 优先处理
               </Typography.Title>
-              <button type="button" onClick={() => navigate('/workbench/approvals')}>
+              {access.approvals && <button type="button" onClick={() => navigate('/workbench/approvals')}>
                 查看全部 <RightOutlined />
-              </button>
+              </button>}
             </div>
             <div className="workbench-mobile-priority-list">
               {mobilePriorityRecords.map((record) => {
@@ -1033,14 +1040,14 @@ export function WorkbenchHomePage({
             {showHomeReturn ? (
               <Button onClick={goHome}>返回工作台首页</Button>
             ) : null}
-            <Button
-              onClick={() => navigate('/workbench/statistics/attendance')}
-            >
-              考勤统计
-            </Button>
-            <Button onClick={() => navigate('/workbench/approvals')}>
+            <Button type="primary" onClick={() => navigate(workbenchRouteConfig.checkIn.path)}>个人签到</Button>
+            {access.attendance && <>
+              <Button onClick={() => navigate(workbenchRouteConfig.attendanceManagement.path)}>签到管理</Button>
+              <Button onClick={() => navigate(workbenchRouteConfig.attendanceStatistics.path)}>考勤统计</Button>
+            </>}
+            {access.approvals && <Button onClick={() => navigate('/workbench/approvals')}>
               审批看板
-            </Button>
+            </Button>}
           </Space>
         ) : null}
       </section>
@@ -1061,7 +1068,7 @@ export function WorkbenchHomePage({
                 : '暂无进行中记录'}
           </span>
         </article>
-        <article className="workbench-stat-card">
+        {access.approvals && <article className="workbench-stat-card">
           <Statistic
             title="待审批"
             value={dashboard?.approvalPendingTotal ?? '--'}
@@ -1074,7 +1081,7 @@ export function WorkbenchHomePage({
               ? `${dashboard.approvalPendingTotal} 条需审批`
               : '当前无待审批'}
           </span>
-        </article>
+        </article>}
         <article className="workbench-stat-card">
           <Statistic
             title="活跃模块"

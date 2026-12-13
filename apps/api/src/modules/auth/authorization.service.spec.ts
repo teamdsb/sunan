@@ -3,6 +3,7 @@ import { ForbiddenException, UnauthorizedException } from '@nestjs/common';
 import { WecomUserEntity } from 'src/database/entities/wecom-user.entity';
 import { AuthorizationService } from 'src/modules/auth/authorization.service';
 import { RoleResolverService } from 'src/modules/auth/role-resolver.service';
+import { attendanceAccess, canViewApprovalBoard } from './attendance-access';
 
 function makeUser(overrides: Partial<WecomUserEntity> = {}): WecomUserEntity {
   return {
@@ -53,6 +54,27 @@ describe('AuthorizationService', () => {
       adminService as never,
     );
   }
+
+  it('separates explicitly granted attendance and approval permissions from automatic business roles', async () => {
+    const service = createService();
+    const member = makeUser({ departmentIds: [1, 4], departmentNames: ['公司成员', '财务部'], position: null });
+    const ordinary = await service.toCurrentUser(member);
+    expect(ordinary.roles).toContain('finance');
+    expect(attendanceAccess(ordinary).scope).toBe('self');
+    expect(canViewApprovalBoard(ordinary)).toBe(false);
+    member.manualRoles = ['attendance_department_manager', 'business'];
+    const lead = await service.toCurrentUser(member);
+    expect(lead.roles).toContain('finance');
+    expect(lead.roles).not.toContain('business');
+    expect(attendanceAccess(lead)).toMatchObject({ scope: 'department', departmentIds: [4], departmentCodes: ['finance'], canExport: false });
+    expect(canViewApprovalBoard(lead)).toBe(false);
+    member.departmentIds = [1, 2];
+    expect(attendanceAccess(await service.toCurrentUser(member)).scope).toBe('self');
+    member.manualRoles = ['approval_board_viewer'];
+    const viewer = await service.toCurrentUser(member);
+    expect(canViewApprovalBoard(viewer)).toBe(true);
+    expect(attendanceAccess(viewer).scope).toBe('self');
+  });
 
   it('lets manual roles replace automatic department and position roles, including an explicit empty list', async () => {
     const service = createService();

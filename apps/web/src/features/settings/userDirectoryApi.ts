@@ -10,7 +10,10 @@ export type BusinessRole =
   | 'business'
   | 'shipping'
   | 'logistics'
-  | 'crew';
+  | 'crew'
+  | 'attendance_department_manager'
+  | 'attendance_company_manager'
+  | 'approval_board_viewer';
 
 export type PlatformStatus = 'enabled' | 'disabled';
 export type DepartmentMode = 'follow_wecom' | 'manual';
@@ -137,6 +140,9 @@ export const BUSINESS_ROLE_LABELS: Record<BusinessRole, string> = {
   shipping: '船务',
   logistics: '后勤',
   crew: '船员',
+  attendance_department_manager: '部门考勤负责人',
+  attendance_company_manager: '公司考勤管理员',
+  approval_board_viewer: '审批看板查看',
 };
 
 export const userDirectoryApi = baseApi.injectEndpoints({

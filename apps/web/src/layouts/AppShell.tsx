@@ -23,6 +23,7 @@ import { redirectToOAuth } from '../features/auth/oauth';
 import { UserAvatar } from '../features/auth/UserAvatar';
 import { formatUserScopeLabel } from '../features/auth/userPresentation';
 import { moduleNavGroups, moduleNavItems, resolveActiveNavGroupKey, resolveActiveNavItemKey } from '../router/moduleNav';
+import { workbenchAccess } from '../router/workbenchAccess';
 
 const groupIconMap = {
   my: HomeOutlined,
@@ -51,6 +52,11 @@ const IDENTITY_REFRESH_COOLDOWN_MS = 30_000;
 
 export function AppShell() {
   const user = useAppSelector((state) => state.auth.currentUser);
+  const access = workbenchAccess(user);
+  const visibleGroups = moduleNavGroups.map(group => ({
+    ...group,
+    children: group.children.filter(item => !item.grant || access[item.grant]),
+  }));
   const token = useAppSelector((state) => state.auth.token);
   const dispatch = useAppDispatch();
   const location = useLocation();
@@ -251,7 +257,7 @@ export function AppShell() {
               />
             </div>
             <nav className="shell-sidebar-nav">
-              {moduleNavGroups.map((group) => {
+              {visibleGroups.map((group) => {
                 const GroupIcon = groupIconMap[group.key] ?? HomeOutlined;
                 const groupActive = activeNavGroupKey === group.key;
                 const groupOpen = openGroupKey === group.key && !sidebarCollapsed;
@@ -319,7 +325,7 @@ export function AppShell() {
               </div>
             ) : null}
             <Space direction="vertical" size="small" className="shell-mobile-nav-list">
-              {moduleNavGroups.map((group) => {
+              {visibleGroups.map((group) => {
                 const groupOpen = openGroupKey === group.key;
                 const GroupIcon = groupIconMap[group.key] ?? HomeOutlined;
 

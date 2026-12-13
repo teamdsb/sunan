@@ -120,6 +120,9 @@ vi.mock('../features/procurement/ProcurementDictionaryAdminPage', () => ({
 vi.mock('../features/workbench/WorkbenchHomeRoutePage', () => ({
   WorkbenchHomeRoutePage: () => <div>WORKBENCH_HOME</div>,
 }));
+vi.mock('../features/personalAttendance/PersonalAttendancePage', () => ({
+  PersonalAttendancePage: () => <div>MY_CHECK_IN</div>,
+}));
 
 vi.mock('../features/workbench/MasterDataPage', () => ({
   MasterDataPage: () => <div>MASTER_DATA</div>,
@@ -265,8 +268,11 @@ describe('AppRoutes', () => {
     [workbenchRouteConfig.planDetail.buildPath('plan-1'), 'PLAN_MANAGEMENT'],
     [workbenchRouteConfig.module.buildPath('shipping_chart_update'), 'WORKBENCH_MODULE'],
     [workbenchRouteConfig.recordDetail.buildPath('record-1'), 'WORKBENCH_RECORD_DETAIL'],
-    [workbenchRouteConfig.attendanceStatistics.path, 'WORKBENCH_ATTENDANCE'],
-    [workbenchRouteConfig.approvals.path, 'WORKBENCH_APPROVAL'],
+    [workbenchRouteConfig.checkIn.path, 'MY_CHECK_IN'],
+    [workbenchRouteConfig.attendanceManagement.path, 'WORKBENCH_HOME'],
+    [workbenchRouteConfig.attendanceStatistics.path, 'WORKBENCH_HOME'],
+    [workbenchRouteConfig.module.buildPath('business_signin_desk'), 'WORKBENCH_HOME'],
+    [workbenchRouteConfig.approvals.path, 'WORKBENCH_HOME'],
   ] as const)('renders %s', async (path, expectedText) => {
     renderRoute(path);
     expect(await screen.findByText(expectedText)).toBeInTheDocument();

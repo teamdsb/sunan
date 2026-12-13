@@ -6602,6 +6602,16 @@ body {
   grid-template-columns: repeat(2, auto);
   gap: 8px;
 }
+.shell-layout-module-workbench .workbench-mobile-hero-actions button:only-child {
+  grid-column: 1 / -1;
+  color: #fff;
+  background: #0f68e8;
+  height: 44px;
+  padding-inline: 16px;
+}
+.shell-layout-module-workbench .workbench-mobile-stat-card:has(> :nth-child(3):last-child) {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
 .shell-layout-module-workbench .workbench-mobile-hero-actions button,
 .shell-layout-module-workbench .workbench-mobile-card-heading button,

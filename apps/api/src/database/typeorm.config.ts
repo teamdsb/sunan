@@ -1,3 +1,4 @@
+import { PersonalAttendance1710000029000 } from './migrations/1710000029000-personal-attendance';
 import { ReminderExpiryCycle1710000025000 } from './migrations/1710000025000-reminder-expiry-cycle';
 import { FileOrphanRetention1710000026000 } from './migrations/1710000026000-file-orphan-retention';
 import { FileRecycleJobEntity } from './entities/file-recycle-job.entity';
@@ -160,8 +161,10 @@ export const buildTypeOrmOptions = (): TypeOrmModuleOptions => ({
     FileEntity,
     FileRecycleJobEntity,
     EvidenceAuditEntity,
-    EvidenceRecordEntity, ExportJobEntity,
-    MasterDataImportBatchEntity, MasterDataImportRowEntity,
+    EvidenceRecordEntity,
+    ExportJobEntity,
+    MasterDataImportBatchEntity,
+    MasterDataImportRowEntity,
     VesselEntity,
     VesselPersonnelAssignmentEntity,
     SafetyEquipmentCategoryEntity,
@@ -237,6 +240,7 @@ export const buildTypeOrmOptions = (): TypeOrmModuleOptions => ({
     FileOrphanRetention1710000026000,
     M9Wave2UserDirectory1710000027000,
     M9Wave4Notifications1710000028000,
+    PersonalAttendance1710000029000,
   ],
   synchronize: false,
 });

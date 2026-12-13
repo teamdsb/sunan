@@ -2,8 +2,10 @@ import { myRouteConfig } from './myRouteConfig';
 import { officeRouteConfig } from './officeRouteConfig';
 import { procurementRouteConfig } from './procurementRouteConfig';
 import { workbenchRouteConfig } from './workbenchRouteConfig';
+import type { WorkbenchGrant } from './workbenchAccess';
 
 export type ModuleNavItem = {
+  grant?: WorkbenchGrant;
   key: string;
   path: string;
   label: string;
@@ -182,6 +184,11 @@ export const moduleNavGroups: readonly ModuleNavGroup[] = [
         matchPrefixes: ['/workbench/records'],
       },
       {
+        key: 'workbench-check-in',
+        path: workbenchRouteConfig.checkIn.path,
+        label: workbenchRouteConfig.checkIn.label,
+      },
+      {
         key: 'workbench-chart-update',
         path: workbenchRouteConfig.module.buildPath('shipping_chart_update'),
         label: '海图更新',
@@ -189,7 +196,8 @@ export const moduleNavGroups: readonly ModuleNavGroup[] = [
       {
         key: 'workbench-signin-desk',
         path: workbenchRouteConfig.module.buildPath('business_signin_desk'),
-        label: '签到台',
+        label: '作业人员签到台',
+        grant: 'operations',
       },
       {
         key: 'workbench-fuel-approval',
@@ -199,12 +207,20 @@ export const moduleNavGroups: readonly ModuleNavGroup[] = [
         label: '燃油加注审批',
       },
       {
+        key: 'workbench-attendance-management',
+        path: workbenchRouteConfig.attendanceManagement.path,
+        label: workbenchRouteConfig.attendanceManagement.label,
+        grant: 'attendance',
+      },
+      {
         key: 'workbench-attendance',
+        grant: 'attendance',
         path: workbenchRouteConfig.attendanceStatistics.path,
         label: workbenchRouteConfig.attendanceStatistics.label,
       },
       {
         key: 'workbench-approvals',
+        grant: 'approvals',
         path: workbenchRouteConfig.approvals.path,
         label: workbenchRouteConfig.approvals.label,
       },

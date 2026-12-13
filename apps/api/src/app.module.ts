@@ -1,3 +1,4 @@
+import { PersonalAttendanceModule } from './modules/personal-attendance/personal-attendance.module';
 import { MiddlewareConsumer, Module, NestModule } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
@@ -55,6 +56,7 @@ import { buildTypeOrmOptions } from 'src/database/typeorm.config';
     WorkbenchModule,
     MasterDataModule,
     UserDirectoryModule,
+    PersonalAttendanceModule,
   ],
   controllers: [HealthController],
   providers: [

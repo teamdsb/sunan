@@ -20,6 +20,8 @@ vi.mock('../files/useFileUpload', () => ({
 }));
 
 const mockNavigate = vi.fn();
+const identity = vi.hoisted(() => ({ roles: ['all_authenticated', 'system_admin'] }));
+vi.mock('../../app/hooks', () => ({ useAppSelector: () => identity }));
 let mockSearchParams = new URLSearchParams();
 const mockSetSearchParams = vi.fn();
 const mockGetWorkbenchDashboardQuery = vi.fn();
@@ -115,6 +117,7 @@ vi.mock('../../hooks/useWecomJsSdk', () => ({
 
 describe('WorkbenchHomePage', () => {
   beforeEach(() => {
+    identity.roles = ['all_authenticated', 'system_admin'];
     mockSearchParams = new URLSearchParams();
     mockSetSearchParams.mockReset();
     vi.clearAllMocks();
@@ -250,6 +253,16 @@ describe('WorkbenchHomePage', () => {
       },
       isLoading: false,
     });
+  });
+
+  it('新成员可以进入个人签到，不请求考勤统计或审批看板', () => {
+    identity.roles = ['all_authenticated'];
+    render(<WorkbenchHomePage routeAware />);
+    fireEvent.click(screen.getByRole('button', { name: /个人签到/ }));
+    expect(mockNavigate).toHaveBeenCalledWith('/workbench/check-in');
+    expect(screen.queryByRole('button', {name: /考勤统计|签到管理|审批看板/})).toBeNull();
+    expect(mockGetWorkbenchAttendanceStatisticsQuery).toHaveBeenCalledWith(expect.anything(), { skip: true });
+    expect(mockGetWorkbenchRecordsQuery).toHaveBeenCalledWith(expect.objectContaining({status:'approval_pending'}), {skip: true});
   });
 
   it('supports route-aware navigation for workbench entry links', () => {

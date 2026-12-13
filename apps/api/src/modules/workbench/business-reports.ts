@@ -36,12 +36,12 @@ export const LEARNING_MODULES = [
 ];
 export const FUEL_MODULE = 'shipping_fuel_bunkering_approval';
 export const FUEL_MEASUREMENT = 'shipping_fuel_measurement';
-const ATTENDANCE = [
+export const ATTENDANCE = [
   'finance_attendance',
   'shipping_attendance',
   'business_signin_desk',
 ];
-const OPERATIONS = [
+export const OPERATIONS = [
   'business_receiving_workgroup_flow',
   'business_oil_boom_operation',
   'business_ship_garbage_operation',

@@ -1,5 +1,7 @@
 import { Suspense, lazy, type ComponentType } from 'react';
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, Routes, useParams } from 'react-router-dom';
+import { useAppSelector } from '../app/hooks';
+import { workbenchAccess, type WorkbenchGrant } from './workbenchAccess';
 import { myRouteConfig } from './myRouteConfig';
 import { officeRouteConfig } from './officeRouteConfig';
 import { procurementRouteConfig } from './procurementRouteConfig';
@@ -23,6 +25,17 @@ const AuthCallbackPage = lazyNamed(
   'AuthCallbackPage',
 );
 const RequireAuth = lazyNamed(() => import('./RequireAuth'), 'RequireAuth');
+const PersonalAttendancePage = lazyNamed(() => import('../features/personalAttendance/PersonalAttendancePage'), 'PersonalAttendancePage');
+const PersonalAttendanceAdminPage = lazyNamed(() => import('../features/personalAttendance/PersonalAttendanceAdminPage'), 'PersonalAttendanceAdminPage');
+
+function WorkbenchGate({ grant, children }: { grant?: WorkbenchGrant; children: React.ReactElement }) {
+  const user = useAppSelector(state => state.auth.currentUser);
+  const { moduleCode } = useParams();
+  const required = moduleCode === 'business_signin_desk' ? 'operations' : grant;
+  if (!required) return children;
+  if (!user) return <div role="status">正在确认工作平台权限…</div>;
+  return workbenchAccess(user)[required] ? children : <Navigate to={workbenchRouteConfig.home.path} replace />;
+}
 const AppShell = lazyNamed(() => import('../layouts/AppShell'), 'AppShell');
 const MyHomePage = lazyNamed(
   () => import('../features/ui/MyHomePage'),
@@ -297,7 +310,7 @@ export function AppRoutes() {
           <Route path={workbenchRouteConfig.issueDetail.path} element={renderLazyPage(<IssueDetailPage />)} />
           <Route
             path={workbenchRouteConfig.module.path}
-            element={renderLazyPage(<WorkbenchModulePage />)}
+            element={<WorkbenchGate>{renderLazyPage(<WorkbenchModulePage />)}</WorkbenchGate>}
           />
           <Route
             path="/workbench/self-inspection/records/:recordId"
@@ -307,13 +320,16 @@ export function AppRoutes() {
             path={workbenchRouteConfig.recordDetail.path}
             element={renderLazyPage(<WorkbenchRecordDetailPage />)}
           />
+          <Route path={workbenchRouteConfig.checkIn.path} element={renderLazyPage(<PersonalAttendancePage />)} />
+          <Route path={workbenchRouteConfig.attendanceManagement.path}
+            element={<WorkbenchGate grant="attendance">{renderLazyPage(<PersonalAttendanceAdminPage />)}</WorkbenchGate>} />
           <Route
             path={workbenchRouteConfig.attendanceStatistics.path}
-            element={renderLazyPage(<WorkbenchAttendancePage />)}
+            element={<WorkbenchGate grant="attendance">{renderLazyPage(<WorkbenchAttendancePage />)}</WorkbenchGate>}
           />
           <Route
             path={workbenchRouteConfig.approvals.path}
-            element={renderLazyPage(<WorkbenchApprovalPage />)}
+            element={<WorkbenchGate grant="approvals">{renderLazyPage(<WorkbenchApprovalPage />)}</WorkbenchGate>}
           />
         </Route>
       </Route>

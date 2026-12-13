@@ -141,6 +141,21 @@ export class RoleResolverService {
     return DEPARTMENT_BY_ID.get(departmentId)?.name ?? `部门 ${departmentId}`;
   }
 
+  // A legacy row has one business code and no WeCom department ID. A
+  // shared code (e.g. shipping) is safe only if every source department
+  // is managed. Never grant data access from a matching display name.
+  resolveLegacyAttendanceCodes(departmentIds: number[]): string[] {
+    const managed = new Set(departmentIds);
+    const covered = new Set<string>();
+    const uncovered = new Set<string>();
+    for (const [id, { departmentCode }] of DEPARTMENT_BY_ID) {
+      if (!departmentCode) continue;
+      const code = departmentCode.replace(/_dept$/, '');
+      (managed.has(id) ? covered : uncovered).add(code);
+    }
+    return [...covered].filter(code => !uncovered.has(code));
+  }
+
   normalizeDepartmentIds(departmentIds: number[]): number[] {
     const normalized = new Set<number>();
 

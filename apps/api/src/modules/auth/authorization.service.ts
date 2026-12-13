@@ -13,6 +13,7 @@ import { WecomDepartmentEntity } from 'src/database/entities/wecom-department.en
 import type { AuthenticatedUserResponse } from 'src/modules/auth/auth.types';
 import { RoleResolverService } from 'src/modules/auth/role-resolver.service';
 import { WecomAdminService } from 'src/modules/wecom/wecom-admin.service';
+import { WORKBENCH_GRANTS } from './attendance-access';
 
 export const BUSINESS_ROLES = [
   'general_office',
@@ -21,6 +22,7 @@ export const BUSINESS_ROLES = [
   'shipping',
   'logistics',
   'crew',
+  ...WORKBENCH_GRANTS,
 ] as const;
 
 export type BusinessRole = (typeof BUSINESS_ROLES)[number];
@@ -209,6 +211,9 @@ export class AuthorizationService {
             });
 
     const roles = new Set<string>(['all_authenticated']);
+    for (const grant of WORKBENCH_GRANTS) {
+      if (user.manualRoles?.includes(grant)) roles.add(grant);
+    }
     if (user.roleMode === 'manual') {
       for (const role of this.normalizeBusinessRoles(user.manualRoles ?? [])) {
         roles.add(role);

@@ -1,3 +1,4 @@
+import { PersonalAttendance1710000029000 } from 'src/database/migrations/1710000029000-personal-attendance';
 import { ReminderExpiryCycle1710000025000 } from 'src/database/migrations/1710000025000-reminder-expiry-cycle';
 import { FileOrphanRetention1710000026000 } from 'src/database/migrations/1710000026000-file-orphan-retention';
 import { M9Wave2UserDirectory1710000027000 } from 'src/database/migrations/1710000027000-m9-wave2-user-directory';
@@ -232,6 +233,7 @@ const ALL_TEST_MIGRATIONS = [
   FileOrphanRetention1710000026000,
   M9Wave2UserDirectory1710000027000,
   M9Wave4Notifications1710000028000,
+  PersonalAttendance1710000029000,
 ];
 
 type StartedPgContainer = Awaited<ReturnType<PostgreSqlContainer['start']>>;
