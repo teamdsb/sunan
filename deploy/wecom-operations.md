@@ -65,7 +65,7 @@ curl -fsS https://app.qzssncb.com/WW_verify_syXtjgUoSgMs7TpJ.txt
 检查是否已配置：
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 '
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 '
 set -e
 for key in WECOM_CORP_ID WECOM_AGENT_ID WECOM_AGENT_SECRET WECOM_CALLBACK_TOKEN WECOM_ENCODING_AES_KEY; do
   if grep -q "^${key}=." /srv/sunan/deploy/.env; then echo "${key}=SET"; else echo "${key}=EMPTY"; fi
@@ -117,7 +117,7 @@ deploy/scripts/sunan-update-wecom-callback-ips.py
 手动执行：
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 systemctl start sunan-wecom-callback-ip-sync.service
 systemctl status sunan-wecom-callback-ip-sync.service --no-pager
 cat /srv/sunan/sunan-wecom-ips/state.json

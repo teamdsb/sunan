@@ -12,7 +12,7 @@ replaced_by: []
 ## 总体健康检查
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 cd /srv/sunan/deploy
 docker compose --env-file /srv/sunan/deploy/.env ps
 docker ps --format "{{.Names}} {{.Status}}"

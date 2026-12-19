@@ -50,7 +50,7 @@ docker exec sunan-nginx nginx -s reload
 ## 检查证书
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 openssl x509 -in /srv/sunan/sunan-nginx/certs/qzssncb.com.crt \
   -noout -subject -issuer -dates -ext subjectAltName
 systemctl status certbot.timer --no-pager
@@ -69,7 +69,7 @@ curl -fsSI https://api.qzssncb.com/api/health
 ## 手动 dry-run
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 certbot renew --dry-run --cert-name qzssncb.com --non-interactive
 '
 ```
@@ -79,7 +79,7 @@ certbot renew --dry-run --cert-name qzssncb.com --non-interactive
 确保 DNS 已解析到 `39.106.103.45`，80 端口开放，Nginx 的 `/.well-known/acme-challenge/` 指向 `/srv/sunan/sunan-nginx/acme`。
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 certbot certonly --webroot -w /srv/sunan/sunan-nginx/acme \
   --cert-name qzssncb.com \
   --expand \

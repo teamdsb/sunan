@@ -10,6 +10,6 @@
 - 预算按年度、部门、分类唯一；执行金额仅统计费用日期属于目标年度的终审通过采购单。预算调整保留不可变审计。已确认方案与取舍见[年度预算设计](budget-and-responsive-form-design.md)。
 - 船务和后勤细分字典由总经办或系统管理员维护，普通成员只读。采购保留 `business_dept/finance_dept/shipping_dept/logistics_dept` 历史部门编码，不可与不带后缀编码无条件混用。
 - 采购附件仅草稿创建人或系统管理员可解除关联，并填写原因、保留成功与拒绝审计；不得删除全局文件或存储对象，不影响其他业务引用。
-- 采购单与报表采用独立 A4 模板，预览与下载分开。排版、缓存失效和附件预览约定见[打印与导出](ui/print-export.md)。
+- 采购单与报表采用独立 A4 模板，预览与下载分开。详见[报表审批单](ui/report-approval.md)和[打印与导出](ui/print-export.md)。
 
 实现入口：`apps/api/src/modules/procurement/`、`apps/web/src/features/procurement/`。本地验证与生产验收分别记录，旧 Wave 完成标签不作为现场验收结论。

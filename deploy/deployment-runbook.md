@@ -7,7 +7,7 @@ replaced_by: []
 ---
 # 部署与发布操作手册
 
-本手册描述从本地仓库发布到生产服务器的标准流程。执行前先读 `development-operations-guidelines.md`。
+生产数据保护和配置检查见[部署与运维](README.md)，备份与恢复步骤见[备份手册](backup-restore.md)。
 
 ## 本地验证
 
@@ -37,7 +37,7 @@ pnpm --filter api build
 ## 部署前检查
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem -o StrictHostKeyChecking=no root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 cd /srv/sunan/deploy
 docker compose --env-file /srv/sunan/deploy/.env ps
 curl -fsS https://api.qzssncb.com/api/health
@@ -59,14 +59,14 @@ curl -fsS https://api.qzssncb.com/api/health/ready
 如果本地 `deploy/docker-compose.yml` 或 `deploy/nginx/sunan.conf` 发生变化，需要同步到服务器：
 
 ```bash
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/docker-compose.yml root@39.106.103.45:/srv/sunan/deploy/docker-compose.yml
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/nginx/sunan.conf root@39.106.103.45:/srv/sunan/sunan-nginx/conf.d/sunan.conf
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/docker-compose.yml root@39.106.103.45:/srv/sunan/deploy/docker-compose.yml
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/nginx/sunan.conf root@39.106.103.45:/srv/sunan/sunan-nginx/conf.d/sunan.conf
 ```
 
 同步 Nginx 后必须测试：
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 docker exec sunan-nginx nginx -t
 docker exec sunan-nginx nginx -s reload
 '
@@ -135,7 +135,7 @@ Web 镜像使用自定义监听配置，Dockerfile 移除默认 IPv6 初始化�
 ## 发布后验证
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 'set -e
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 'set -e
 cd /srv/sunan/deploy
 docker compose --env-file /srv/sunan/deploy/.env ps
 docker ps --format "{{.Names}} {{.Status}}" | grep -E "sunan-web|sunan-api|sunan-db|sunan-redis|sunan-oss|sunan-nginx"
@@ -148,7 +148,7 @@ curl -fsSI https://app.qzssncb.com | head -n 5
 如果改了前端文案，可在容器内检索构建产物：
 
 ```bash
-ssh -i /Users/yuan/Downloads/teamdsb-sunan.pem root@39.106.103.45 \
+ssh -i "$HOME/Downloads/teamdsb-sunan.pem" root@39.106.103.45 \
   'docker exec sunan-web sh -c "grep -R \"待查文案\" -n /usr/share/nginx/html || true"'
 ```
 

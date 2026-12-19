@@ -15,7 +15,7 @@ replaced_by: []
 - 域名：`qzssncb.com`
 - 服务器公网 IP：`39.106.103.45`
 - 登录用户：`root`
-- SSH 密钥：`/Users/yuan/Downloads/teamdsb-sunan.pem`
+- SSH 密钥文件名为 `teamdsb-sunan.pem`，本地存放位置因人而异。
 - 服务器时区：建议保持 `Asia/Shanghai`
 - 部署根目录：`/srv/sunan`（`/dev/vda3`，ext4 持久化磁盘）
 - `/dev/sunan` 仅为兼容软链接，由 systemd-tmpfiles 开机创建；Docker 启动依赖 `/srv/sunan` 挂载。

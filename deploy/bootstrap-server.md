@@ -94,12 +94,12 @@ chmod 700 /srv/sunan/deploy /srv/sunan/backups
 从本地仓库上传：
 
 ```bash
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/docker-compose.yml root@39.106.103.45:/srv/sunan/deploy/docker-compose.yml
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/.env.example root@39.106.103.45:/srv/sunan/deploy/.env.example
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/nginx/sunan.conf root@39.106.103.45:/srv/sunan/sunan-nginx/conf.d/sunan.conf
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/scripts/sunan-update-wecom-callback-ips.py root@39.106.103.45:/usr/local/sbin/sunan-update-wecom-callback-ips
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/systemd/sunan-wecom-callback-ip-sync.service root@39.106.103.45:/etc/systemd/system/sunan-wecom-callback-ip-sync.service
-scp -i /Users/yuan/Downloads/teamdsb-sunan.pem deploy/systemd/sunan-wecom-callback-ip-sync.timer root@39.106.103.45:/etc/systemd/system/sunan-wecom-callback-ip-sync.timer
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/docker-compose.yml root@39.106.103.45:/srv/sunan/deploy/docker-compose.yml
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/.env.example root@39.106.103.45:/srv/sunan/deploy/.env.example
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/nginx/sunan.conf root@39.106.103.45:/srv/sunan/sunan-nginx/conf.d/sunan.conf
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/scripts/sunan-update-wecom-callback-ips.py root@39.106.103.45:/usr/local/sbin/sunan-update-wecom-callback-ips
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/systemd/sunan-wecom-callback-ip-sync.service root@39.106.103.45:/etc/systemd/system/sunan-wecom-callback-ip-sync.service
+scp -i "$HOME/Downloads/teamdsb-sunan.pem" deploy/systemd/sunan-wecom-callback-ip-sync.timer root@39.106.103.45:/etc/systemd/system/sunan-wecom-callback-ip-sync.timer
 ```
 
 服务器上设置权限：

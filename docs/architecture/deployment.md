@@ -9,7 +9,7 @@ replaced_by: []
 
 ## 实际部署
 
-当前为单台服务器，Docker Compose 运行 Nginx、前端、NestJS API、PostgreSQL、Redis 和 MinIO。提醒扫描和任务处理在 API 进程内执行。实际服务、挂载和网络以 [生产 Compose](../../deploy/docker-compose.prod.yml)、[Nginx 配置](../../deploy/nginx/sunan.conf) 和 [服务器清单](../../deploy/server-inventory.md) 为准。
+当前为单台服务器，Docker Compose 运行 Nginx、前端、NestJS API、PostgreSQL、Redis 和 MinIO。提醒扫描和任务处理在 API 进程内执行。实际服务、挂载和网络见[生产 Compose](../../deploy/docker-compose.yml)、[Nginx 配置](../../deploy/nginx/sunan.conf)和[服务器清单](../../deploy/server-inventory.md)。
 
 ```text
 企业微信 H5 → HTTPS / Nginx → 前端静态资源、API
